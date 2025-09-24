@@ -1,0 +1,286 @@
+{% extends 'chat/base.html' %}
+
+{% block title %}Harmonies - Harmonizing{% endblock %}
+
+{% block extra_css %}
+<style>
+    .lobby-container {
+        padding: 1.5rem;
+        background: var(--bg-primary);
+        min-height: 100vh;
+    }
+
+    .create-room-btn {
+        background: var(--primary-color);
+        color: #333;
+        border: none;
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 700;
+        text-decoration: none;
+        text-transform: uppercase;
+        font-size: 0.875rem;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+        display: inline-block;
+    }
+
+    .create-room-btn:hover {
+        background: var(--primary-color-hover);
+        color: #333;
+        transform: scale(1.05);
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .room-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .room-card:hover {
+        background: var(--hover-bg);
+        transform: translateY(-2px);
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .room-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .room-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--bg-tertiary);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 0.75rem;
+        font-size: 1.25rem;
+        color: var(--text-secondary);
+    }
+
+    .room-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .room-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+
+    .participants-preview {
+        display: flex;
+        margin-left: auto;
+        gap: -0.5rem;
+    }
+
+    .participant-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 2px solid var(--bg-primary);
+        margin-left: -8px;
+        background: var(--bg-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .participant-avatar:first-child {
+        margin-left: 0;
+    }
+
+    .friends-section {
+        margin-top: 3rem;
+    }
+
+    .friend-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .friend-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        background: var(--bg-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--text-primary);
+    }
+
+    .friend-info {
+        flex: 1;
+    }
+
+    .friend-name {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .friend-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .friend-controls {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .lobby-container {
+            padding: 1rem;
+        }
+        
+        .room-card {
+            padding: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lobby-container">
+    <a href="{% url 'chat:create_room' %}" class="create-room-btn">
+        Create New Harmony
+    </a>
+    
+    <div class="section-title">My Harmonies</div>
+    
+    {% if rooms %}
+        {% for room in rooms %}
+            <a href="{% url 'chat:room' room.unique_id %}" class="room-card">
+                <div class="room-header">
+                    <div class="room-icon">
+                        <i class="bi bi-music-note"></i>
+                    </div>
+                    <div style="flex: 1;">
+                        <div class="room-title">{{ room.display_name }}</div>
+                        <div class="room-subtitle">
+                            {% if room.description %}
+                                {{ room.description|truncatechars:30 }}
+                            {% else %}
+                                {{ room.display_name }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="participants-preview">
+                        {% for member in room.members.all|slice:":3" %}
+                            <div class="participant-avatar" style="background-color: {{ member.avatar_color|default:'#1DB954' }};">
+                                {% if member.spotify_profile_image %}
+                                    <img src="{{ member.spotify_profile_image }}" alt="{{ member.display_name }}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">
+                                {% else %}
+                                    {{ member.display_name|first|upper }}
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        {% if room.members.count > 3 %}
+                            <div class="participant-avatar" style="background-color: var(--bg-tertiary);">
+                                +{{ room.members.count|add:"-3" }}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        {% endfor %}
+    {% else %}
+        <div class="text-center" style="padding: 3rem 1rem;">
+            <div style="font-size: 3rem; color: var(--text-muted); margin-bottom: 1rem;">
+                <i class="bi bi-music-note"></i>
+            </div>
+            <h5 style="color: var(--text-secondary); margin-bottom: 2rem;">No harmonizing sessions yet</h5>
+            <a href="{% url 'chat:create_room' %}" class="create-room-btn">
+                Create Your First Harmony
+            </a>
+        </div>
+    {% endif %}
+    
+    <div class="friends-section">
+        <div class="section-title">Friends' Top Picks</div>
+        
+        {% if friends_top_picks %}
+            {% for pick in friends_top_picks %}
+                <div class="friend-card">
+                    <div class="friend-avatar" style="background-color: {{ pick.friend.avatar_color|default:'#1DB954' }};">
+                        {% if pick.friend.spotify_profile_image %}
+                            <img src="{{ pick.friend.spotify_profile_image }}" alt="{{ pick.friend.display_name }}" style="width: 100%; height: 100%; border-radius: 12px; object-fit: cover;">
+                        {% else %}
+                            {{ pick.friend.display_name|first|upper }}
+                        {% endif %}
+                    </div>
+                    <div class="friend-info">
+                        <div class="friend-name">{{ pick.friend.display_name }}</div>
+                        <div class="friend-subtitle">
+                            In {{ pick.common_rooms }} common harmon{{ pick.common_rooms|pluralize:"y,ies" }}
+                        </div>
+                        <div class="friend-subtitle" style="margin-top: 0.25rem;">
+                            Top Artists: 
+                            {% for artist in pick.top_artists %}
+                                {{ artist.artist_name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="friend-controls">
+                        <a href="#" class="room-control-btn" title="View Profile">
+                            <i class="bi bi-person-fill"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center" style="padding: 2rem 1rem; color: var(--text-secondary);">
+                <p>No friend recommendations right now. Join more harmonizing sessions to find people with similar musical tastes!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1470 @@
+{% extends 'chat/base.html' %}
+
+{% block title %}{{ room.display_name }} - Harmonizing{% endblock %}
+
+<!-- DEBUG: Room unique_id: {{ room.unique_id }} -->
+<!-- DEBUG: Room name: {{ room.name }} -->
+
+{% block extra_css %}
+<style>
+/* iOS 26 iMessage Dark Mode Liquid Glass Styling */
+:root {
+    /* iOS Dark Mode Colors */
+    --ios-dark-primary: #000000;
+    --ios-dark-secondary: #1c1c1e;
+    --ios-dark-tertiary: #2c2c2e;
+    --ios-dark-quaternary: #3a3a3c;
+    
+    /* iOS Text Colors */
+    --ios-text-primary: #ffffff;
+    --ios-text-secondary: #ebebf5;
+    --ios-text-quaternary: #a1a1a6;
+    
+    /* iOS System Colors */
+    --ios-blue: #007aff;
+    --ios-blue-dark: #0056cc;
+    
+    /* iOS 26 Liquid Glass Variables - Fully Transparent */
+    --glass-sent-bg: transparent;
+    --glass-sent-border: rgba(0, 122, 255, 0.4);
+    --glass-sent-glow: rgba(0, 122, 255, 0.3);
+    --glass-received-bg: transparent;
+    --glass-received-border: rgba(255, 255, 255, 0.25);
+    --glass-received-glow: rgba(255, 255, 255, 0.15);
+    
+    /* iOS 26 Authentic Shadows */
+    --shadow-glass-sent: 0 4px 20px rgba(0, 122, 255, 0.3), 0 1px 4px rgba(0, 122, 255, 0.2);
+    --shadow-glass-received: 0 4px 20px rgba(0, 0, 0, 0.15), 0 1px 4px rgba(0, 0, 0, 0.1);
+    
+    /* iOS 26 Blur Effects - Enhanced for Liquid Glass */
+    --blur-ios: blur(30px) saturate(200%) brightness(1.1);
+    --blur-ios-strong: blur(40px) saturate(220%) brightness(1.15);
+}
+    .room-container {
+        background: var(--bg-primary);
+        min-height: 100vh;
+        padding: 0;
+    }
+
+    .room-header {
+        background: var(--bg-secondary);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        position: relative;
+    }
+
+    .back-btn {
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 1.5rem;
+        padding: 0.5rem;
+        margin: -0.5rem; /* Offset padding to maintain alignment */
+    }
+
+    .header-center {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+    }
+
+    .header-actions {
+        display: none;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ios-dark-tertiary);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        font-size: 1.25rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .mobile-menu-toggle:hover {
+        background: var(--ios-dark-quaternary);
+    }
+
+    .mobile-actions-menu {
+        display: none;
+        position: absolute;
+        top: 100%;
+        right: 1rem;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 0.5rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        min-width: 200px;
+    }
+
+    .mobile-actions-menu.show {
+        display: block;
+    }
+
+    .mobile-actions-menu .header-btn {
+        width: 100%;
+        justify-content: flex-start;
+        margin-bottom: 0.5rem;
+        border-radius: 8px;
+        background: var(--ios-dark-tertiary) !important;
+        color: white !important;
+    }
+
+    .mobile-actions-menu .header-btn:hover {
+        background: var(--ios-dark-quaternary) !important;
+        color: white !important;
+    }
+
+    .mobile-actions-menu .header-btn:last-child {
+        margin-bottom: 0;
+    }
+
+    .header-btn {
+        background: var(--ios-dark-tertiary);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .playlist-btn {
+        background: var(--ios-blue);
+    }
+
+    .share-link-btn {
+        background: var(--spotify-green);
+    }
+
+    .header-btn:hover {
+        transform: scale(1.05);
+    }
+
+    .playlist-btn:hover {
+        background: var(--ios-blue-dark);
+    }
+    
+    .share-link-btn:hover {
+        background: var(--spotify-green-hover);
+    }
+    
+    .leave-room-btn {
+        background: #dc3545;
+    }
+    
+    .leave-room-btn:hover {
+        background: #c82333;
+        color: white;
+    }
+
+    .header-btn:disabled {
+        background: var(--ios-dark-quaternary);
+        cursor: not-allowed;
+        opacity: 0.6;
+        transform: none;
+    }
+
+    .room-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .room-subtitle {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .participants-row {
+        display: flex;
+        gap: 0.5rem;
+        overflow-x: auto;
+        padding-bottom: 0.5rem;
+        justify-content: center;
+        margin-top: 1rem;
+    }
+
+    .participant {
+        flex-shrink: 0;
+        text-align: center;
+    }
+
+    .participant-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        margin-bottom: 0.25rem;
+        background: var(--bg-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 1.25rem;
+        color: var(--text-primary);
+    }
+
+    .participant-name {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        max-width: 50px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tabs-container {
+        background: var(--bg-primary);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .tabs {
+        display: flex;
+        padding: 0 1.5rem;
+    }
+
+    .tab {
+        flex: 1;
+        padding: 1rem 0.5rem;
+        text-align: center;
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-weight: 600;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-bottom: 3px solid transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+    }
+
+    .tab.active {
+        color: var(--primary-color);
+        border-bottom-color: var(--primary-color);
+    }
+
+    .tab-content {
+        display: none;
+        padding: 1.5rem;
+        min-height: 300px;
+        background: transparent;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    #chat-tab {
+        padding: 0;
+        background: transparent;
+    }
+
+    .artist-card, .song-card, .genre-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .artist-card:hover, .song-card:hover, .genre-card:hover {
+        background: var(--hover-bg);
+        transform: translateY(-1px);
+    }
+    
+    .shared-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin-top: 0.5rem;
+    }
+    
+    .shared-count, .rank-info {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+    }
+    
+    .shared-count i {
+        color: var(--ios-blue);
+    }
+    
+    .rank-info i {
+        color: #ffd700;
+    }
+
+    .artist-image, .song-image {
+        width: 60px;
+        height: 60px;
+        border-radius: 8px;
+        background: var(--bg-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--text-secondary);
+        flex-shrink: 0;
+    }
+
+    .artist-info, .song-info, .genre-info {
+        flex: 1;
+    }
+
+    .artist-name, .song-name, .genre-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .artist-genre, .song-artist, .genre-count {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .play-btn {
+        background: var(--primary-color);
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+        font-size: 1.25rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .play-btn:hover {
+        background: var(--primary-color-hover);
+        transform: scale(1.1);
+    }
+
+    .spotify-btn {
+        background: var(--spotify-green) !important;
+        color: white !important;
+    }
+
+    .spotify-btn:hover {
+        background: var(--spotify-green-hover) !important;
+        color: white !important;
+    }
+
+    .chat-section {
+        background: rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(30px) saturate(120%);
+        -webkit-backdrop-filter: blur(30px) saturate(120%);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        height: 40vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chat-header {
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-color);
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1rem 1.5rem;
+        background: transparent !important;
+        position: relative;
+        /* Remove any white overlay effects */
+    }
+
+    .message {
+        margin-bottom: 0.5rem;
+        animation: messageSlideIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        max-width: 70%;
+    }
+
+    .message:hover {
+        transform: scale(1.02);
+    }
+
+    .message-own .message-content:hover {
+        background: transparent;
+        border-color: rgba(0, 122, 255, 0.6);
+        box-shadow: var(--shadow-glass-sent),
+                    0 0 30px rgba(0, 122, 255, 0.5);
+        transform: translateY(-0.5px);
+    }
+
+    .message-other .message-content:hover {
+        background: transparent;
+        border-color: rgba(255, 255, 255, 0.4);
+        box-shadow: var(--shadow-glass-received),
+                    0 0 25px rgba(255, 255, 255, 0.3);
+        transform: translateY(-0.5px);
+    }
+
+    .message-author {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--ios-text-quaternary);
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.02em;
+    }
+
+    .message-avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: white;
+        background: linear-gradient(135deg, var(--ios-blue), var(--ios-blue-dark));
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .message-content {
+        padding: 0.75rem 1rem;
+        border-radius: 18px;
+        font-size: 16px;
+        line-height: 1.4;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+        position: relative;
+        backdrop-filter: var(--blur-ios);
+        -webkit-backdrop-filter: var(--blur-ios);
+        transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        border: 1px solid transparent;
+        max-width: 70%;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        color: var(--ios-text-primary);
+        /* Remove default shadows - will be set per message type */
+    }
+
+    .message-own .message-content {
+        background: transparent;
+        border: 1px solid var(--glass-sent-border);
+        color: white;
+        box-shadow: var(--shadow-glass-sent);
+        margin-left: auto;
+        /* iOS 26 liquid glass effect */
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .message-own .message-content::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, 
+            rgba(0, 122, 255, 0.1) 0%, 
+            transparent 30%,
+            transparent 70%, 
+            rgba(0, 122, 255, 0.05) 100%);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .message-other .message-content {
+        background: transparent;
+        border: 1px solid var(--glass-received-border);
+        color: var(--ios-text-primary);
+        box-shadow: var(--shadow-glass-received);
+        /* iOS 26 liquid glass effect */
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .message-other .message-content::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, 
+            rgba(255, 255, 255, 0.08) 0%, 
+            transparent 30%,
+            transparent 70%, 
+            rgba(255, 255, 255, 0.03) 100%);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    .message-own .message-author {
+        display: flex !important;
+        flex-direction: row-reverse;
+        justify-content: flex-start;
+        align-items: center;
+        text-align: right;
+    }
+
+    .message-other .message-author {
+        text-align: left;
+    }
+
+    .message-timestamp {
+        font-size: 0.7rem;
+        color: var(--ios-text-quaternary);
+        margin-top: 0.25rem;
+        font-weight: 400;
+        letter-spacing: 0.02em;
+    }
+
+    .message-own .message-timestamp {
+        text-align: right;
+    }
+
+    .message-other .message-timestamp {
+        text-align: left;
+    }
+
+    .chat-input-area {
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(30px) saturate(120%);
+        -webkit-backdrop-filter: blur(30px) saturate(120%);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 1rem 1.5rem;
+    }
+
+    .chat-input-container {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+    }
+
+    .chat-input {
+        flex: 1;
+        background: rgba(58, 58, 60, 0.6);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 0.75rem 1rem;
+        color: var(--ios-text-primary);
+        font-size: 16px;
+        font-weight: 400;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    .chat-input:focus {
+        background: rgba(58, 58, 60, 0.8);
+        border-color: var(--ios-blue);
+        box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.2),
+                    inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .chat-input::placeholder {
+        color: var(--ios-text-quaternary);
+    }
+
+    .send-btn {
+        background: linear-gradient(135deg, var(--ios-blue), var(--ios-blue-dark));
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .send-btn:hover:not(:disabled) {
+        transform: scale(1.05);
+        background: linear-gradient(135deg, #1a8cff, var(--ios-blue));
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .send-btn:active {
+        transform: scale(0.95);
+    }
+
+    .send-btn:disabled {
+        background: var(--ios-dark-quaternary);
+        cursor: not-allowed;
+        opacity: 0.5;
+        box-shadow: none;
+    }
+
+    @keyframes messageSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.98);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @keyframes pulse {
+        0% {
+            opacity: 1;
+            transform: scale(1);
+        }
+        50% {
+            opacity: 0.5;
+            transform: scale(1.2);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    /* iOS-style Responsive Design */
+    @media (max-width: 768px) {
+        .room-header {
+            padding: 1rem;
+        }
+        
+        .tabs {
+            padding: 0 1rem;
+        }
+        
+        .tab-content {
+            padding: 1rem;
+        }
+        
+        .chat-messages {
+            padding: 1rem;
+        }
+        
+        .chat-input-area {
+            padding: 1rem;
+        }
+        
+        .message {
+            max-width: 85%;
+        }
+        
+        .message-content {
+            font-size: 15px;
+            padding: 0.6rem 0.9rem;
+            border-radius: 16px;
+        }
+        
+        .chat-input {
+            font-size: 16px; /* Prevents zoom on iOS */
+        }
+    }
+
+    /* Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+        .message,
+        .message-content,
+        .send-btn {
+            animation: none;
+            transition: none;
+        }
+        
+        .message:hover {
+            transform: none;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="room-container">
+    <!-- Room Header -->
+    <div class="room-header">
+        <div class="header-top-row">
+            <a href="{% url 'chat:lobby' %}" class="back-btn" title="Back to Lobby">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+            <div class="header-center">
+                <div class="room-title">{{ room.display_name }}</div>
+                <div class="room-subtitle">{{ members.count }} Participant{{ members.count|pluralize }}</div>
+            </div>
+            <div class="header-actions">
+                <button id="create-playlist-btn" class="header-btn playlist-btn" onclick="createCommonPlaylist()" title="Create Common Playlist">
+                    <i class="bi bi-music-note-list"></i>
+                    <span class="btn-text">Create Playlist</span>
+                </button>
+                <button id="share-link-btn" class="header-btn share-link-btn" title="Copy Share Link">
+                    <i class="bi bi-link-45deg"></i>
+                    <span class="btn-text">Share Link</span>
+                </button>
+                {% if room.created_by != user %}
+                <a href="{% url 'chat:leave_room' room.unique_id %}" class="header-btn leave-room-btn" title="Leave Harmony" onclick="return confirm('Are you sure you want to leave this room?')">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="btn-text">Leave Harmony</span>
+                </a>
+                {% endif %}
+            </div>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()" title="Menu">
+                <i class="bi bi-three-dots-vertical"></i>
+            </button>
+            
+            <!-- Mobile Actions Menu -->
+            <div class="mobile-actions-menu" id="mobile-actions-menu">
+                <button id="mobile-create-playlist-btn" class="header-btn playlist-btn" onclick="createCommonPlaylist(); closeMobileMenu();" title="Create Common Playlist">
+                    <i class="bi bi-music-note-list"></i>
+                    <span class="btn-text">Create Playlist</span>
+                </button>
+                <button id="mobile-share-link-btn" class="header-btn share-link-btn" onclick="shareRoomLink(); closeMobileMenu();" title="Copy Share Link">
+                    <i class="bi bi-link-45deg"></i>
+                    <span class="btn-text">Share Link</span>
+                </button>
+                {% if room.created_by != user %}
+                <a href="{% url 'chat:leave_room' room.unique_id %}" class="header-btn leave-room-btn" title="Leave Harmony" onclick="return confirm('Are you sure you want to leave this room?')">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span class="btn-text">Leave Harmony</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="participants-row" id="participants-row">
+            {% for member in members %}
+                <div class="participant">
+                    <a href="{% if member.spotify_profile_url %}{{ member.spotify_profile_url }}{% else %}#{% endif %}" {% if member.spotify_profile_url %}target="_blank"{% endif %} title="View {{ member.display_name }} on Spotify" style="text-decoration: none;">
+                        <div class="participant-avatar" style="background-color: {{ member.avatar_color|default:'#1DB954' }};">
+                            {% if member.spotify_profile_image %}
+                                <img src="{{ member.spotify_profile_image }}" alt="{{ member.display_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                            {% else %}
+                                {{ member.display_name|first|upper }}
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="participant-name">{{ member.display_name|truncatechars:8 }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('artists', this)">
+                {% if music_data.is_personal %}Your{% else %}Common{% endif %} Artists
+            </button>
+            <button class="tab" onclick="showTab('songs', this)">
+                {% if music_data.is_personal %}Your{% else %}Common{% endif %} Songs
+            </button>
+            <button class="tab" onclick="showTab('genres', this)">
+                {% if music_data.is_personal %}Your{% else %}Common{% endif %} Genres
+            </button>
+            <button class="tab" onclick="showTab('chat', this)">
+                <i class="bi bi-chat-dots me-1"></i>Chat
+            </button>
+                    </div>
+                    </div>
+
+    <!-- Context Header -->
+    <div style="padding: 1rem 1.5rem; color: var(--text-secondary); font-size: 0.875rem; border-bottom: 1px solid var(--border-color);">
+        {{ music_data.context }}
+                </div>
+
+    <!-- Tab Contents -->
+    <div id="artists-tab" class="tab-content active">
+        {% if music_data.artists %}
+            {% for artist in music_data.artists %}
+                <div class="artist-card">
+                    <div class="artist-image">
+                        {% if artist.image_url %}
+                            <img src="{{ artist.image_url }}" alt="{{ artist.name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                        {% else %}
+                            <i class="bi bi-person-fill"></i>
+                        {% endif %}
+                </div>
+                    <div class="artist-info">
+                        <div class="artist-name">{{ artist.name }}</div>
+                        <div class="artist-genre">
+                            {% if artist.genres %}
+                                {{ artist.genres|truncatechars:50 }}
+                            {% else %}
+                                Artist
+                            {% endif %}
+                            {% if not music_data.is_personal and artist.shared_by_count %}
+                                <div class="shared-info">
+                                    <span class="shared-count">
+                                        <i class="bi bi-people-fill"></i>
+                                        {{ artist.shared_by_count }}/{{ music_data.spotify_users_count }} member{{ artist.shared_by_count|pluralize }}
+                                    </span>
+                                    {% if artist.average_rank %}
+                                        <span class="rank-info">
+                                            <i class="bi bi-trophy-fill"></i>
+                                            Avg rank: {{ artist.average_rank|floatformat:1 }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+            </div>
+                    {% if artist.external_url %}
+                        <a href="{{ artist.external_url }}" target="_blank" class="play-btn spotify-btn" title="Open in Spotify">
+                            <i class="bi bi-spotify"></i>
+                        </a>
+                    {% else %}
+                        <button class="play-btn" disabled>
+                            <i class="bi bi-play-fill"></i>
+                        </button>
+                    {% endif %}
+                    </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                <i class="bi bi-person" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <div>
+                    {% if music_data.is_personal %}
+                        No artists data available. Connect your Spotify account to see your top artists.
+                    {% else %}
+                        No common artists found between harmony members.
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div id="songs-tab" class="tab-content">
+        {% if music_data.tracks %}
+            {% for track in music_data.tracks %}
+                <div class="song-card">
+                    <div class="song-image">
+                        {% if track.image_url %}
+                            <img src="{{ track.image_url }}" alt="{{ track.name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 8px;">
+                        {% else %}
+                            <i class="bi bi-music-note-beamed"></i>
+                        {% endif %}
+                    </div>
+                    <div class="song-info">
+                        <div class="song-name">{{ track.name }}</div>
+                        <div class="song-artist">
+                            {{ track.artist }}
+                            {% if not music_data.is_personal and track.shared_by_count %}
+                                <div class="shared-info">
+                                    <span class="shared-count">
+                                        <i class="bi bi-people-fill"></i>
+                                        {{ track.shared_by_count }}/{{ music_data.spotify_users_count }} member{{ track.shared_by_count|pluralize }}
+                                    </span>
+                                    {% if track.average_rank %}
+                                        <span class="rank-info">
+                                            <i class="bi bi-trophy-fill"></i>
+                                            Avg rank: {{ track.average_rank|floatformat:1 }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if track.external_url %}
+                        <a href="{{ track.external_url }}" target="_blank" class="play-btn spotify-btn" title="Open in Spotify">
+                            <i class="bi bi-spotify"></i>
+                        </a>
+                    {% else %}
+                        <button class="play-btn" disabled>
+                            <i class="bi bi-play-fill"></i>
+                        </button>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                <i class="bi bi-music-note" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <div>
+                    {% if music_data.is_personal %}
+                        No tracks data available. Connect your Spotify account to see your top songs.
+                    {% else %}
+                        No common songs found between harmony members.
+                    {% endif %}
+                </div>
+                </div>
+        {% endif %}
+            </div>
+
+    <div id="genres-tab" class="tab-content">
+        {% if music_data.genres %}
+            {% for genre in music_data.genres %}
+                <div class="genre-card">
+                    <div class="genre-info">
+                        <div class="genre-name">{{ genre.name }}</div>
+                        <div class="genre-count">
+                            {% if music_data.is_personal %}
+                                Frequency: {{ genre.frequency }}
+                            {% else %}
+                                <div class="shared-info">
+                                    <span class="shared-count">
+                                        <i class="bi bi-people-fill"></i>
+                                        {{ genre.shared_by_count }}/{{ music_data.spotify_users_count }} member{{ genre.shared_by_count|pluralize }}
+                                    </span>
+                                    {% if genre.average_rank %}
+                                        <span class="rank-info">
+                                            <i class="bi bi-trophy-fill"></i>
+                                            Avg rank: {{ genre.average_rank|floatformat:1 }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                </div>
+                        </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                <i class="bi bi-music-note-list" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <div>
+                    {% if music_data.is_personal %}
+                        No genres data available. Connect your Spotify account to see your top genres.
+                    {% else %}
+                        No common genres found between harmony members.
+                    {% endif %}
+                        </div>
+                    </div>
+        {% endif %}
+                    </div>
+
+    <!-- Chat Tab Content -->
+    <div id="chat-tab" class="tab-content">
+        <div class="chat-section" style="height: 60vh; border-top: none;">
+            <div class="chat-messages" id="chat-messages" style="flex: 1; padding: 1rem; background: transparent !important;">
+                {% for message in chat_messages %}
+                    <div class="message {% if message.user == user %}message-own{% else %}message-other{% endif %}">
+                        <div class="message-author">
+                            <a href="{% if message.user.spotify_profile_url %}{{ message.user.spotify_profile_url }}{% else %}#{% endif %}" {% if message.user.spotify_profile_url %}target="_blank"{% endif %} title="View {{ message.user.display_name }} on Spotify">
+                                {% if message.user.spotify_profile_image %}
+                                    <img src="{{ message.user.spotify_profile_image }}" class="message-avatar" alt="{{ message.user.display_name }}" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="message-avatar" style="background-color: {{ message.user.avatar_color|default:'#1DB954' }};">
+                                        {{ message.user.display_name|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </a>
+                            {{ message.user.display_name }}
+                        </div>
+                        <div class="message-content">
+                            {{ message.content }}
+                        </div>
+                        <div class="message-timestamp">{{ message.timestamp|date:"g:i A" }}</div>
+                    </div>
+                {% empty %}
+                    <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+                        <i class="bi bi-chat-dots" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <div>No messages yet. Start harmonizing with your friends!</div>
+            </div>
+                {% endfor %}
+            </div>
+            
+            <div class="chat-input-area" style="border-top: 1px solid var(--border-color); padding: 1rem;">
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chat-message-input" placeholder="Share your thoughts on the music..." autocomplete="off">
+                    <button class="send-btn" id="chat-message-submit">
+                        <i class="bi bi-send"></i>
+                    </button>
+                    </div>
+                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+<script>
+    const roomName = "{{ room_name }}";
+    const userName = "{{ user.display_name }}";
+    const userAvatarColor = "{{ user.avatar_color|default:'#1DB954' }}";
+
+    // Tab switching
+    function showTab(tabName, clickedElement = null) {
+        // Hide all tab contents
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.remove('active');
+        });
+        
+        // Remove active class from all tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Show selected tab content
+        const targetTab = document.getElementById(tabName + '-tab');
+        if (targetTab) {
+            targetTab.classList.add('active');
+        }
+        
+        // Add active class to the correct tab button
+        if (clickedElement) {
+            clickedElement.classList.add('active');
+        } else {
+            // Find the tab button for this tab name
+            const tabButton = document.querySelector(`[onclick="showTab('${tabName}')"]`);
+            if (tabButton) {
+                tabButton.classList.add('active');
+            }
+        }
+        
+        // Clear notification dot if switching to chat tab
+        if (tabName === 'chat') {
+            const chatTab = document.querySelector('[onclick*="showTab(\'chat\'"]');
+            if (chatTab) {
+                const notificationDot = chatTab.querySelector('.notification-dot');
+                if (notificationDot) {
+                    notificationDot.remove();
+                }
+            }
+            
+            // Scroll chat to bottom when opened
+            setTimeout(() => {
+                const chatMessages = document.getElementById('chat-messages');
+                if (chatMessages) {
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+            }, 100);
+        }
+    }
+
+    // WebSocket connection for chat
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const websocketUrl = protocol + '//' + window.location.host + '/ws/chat/' + roomName + '/';
+    console.log('Connecting to WebSocket:', websocketUrl);
+    const chatSocket = new WebSocket(websocketUrl);
+
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        console.log('WebSocket message received:', data);
+        
+        if (data.type === 'chat_message') {
+            addMessageToChat(data);
+        } else if (data.type === 'user_status') {
+            // User joined or left
+            console.log('User status change:', data);
+            // Only refresh music data if we're not on the chat tab to avoid disruption
+            const currentActiveTab = document.querySelector('.tab.active');
+            const isOnChatTab = currentActiveTab && currentActiveTab.onclick && 
+                               currentActiveTab.onclick.toString().includes("showTab('chat'");
+            
+            if (!isOnChatTab) {
+                // Debounce music data refresh to avoid too frequent updates
+                clearTimeout(window.musicRefreshTimeout);
+                window.musicRefreshTimeout = setTimeout(refreshMusicData, 2000);
+            }
+        } else if (data.type === 'message') {
+            // Handle legacy message format (backward compatibility)
+            addMessageToChat(data);
+        } else {
+            // Handle other message types that might contain chat data
+            if (data.message && data.user) {
+                addMessageToChat(data);
+            }
+        }
+    };
+
+    chatSocket.onopen = function(e) {
+        console.log('WebSocket connection established');
+    };
+
+    chatSocket.onclose = function(e) {
+        console.error('Chat socket closed unexpectedly. Code:', e.code, 'Reason:', e.reason);
+        if (e.code === 4003) {
+            console.error('Authentication failed - user not logged in');
+            alert('Authentication failed. Please log in and try again.');
+        } else if (e.code === 1006) {
+            console.error('WebSocket connection lost - server may be down or network issue');
+            alert('Connection lost. Please refresh the page and try again.');
+        } else {
+            console.error('WebSocket closed with code:', e.code, 'Reason:', e.reason);
+        }
+    };
+
+    chatSocket.onerror = function(e) {
+        console.error('WebSocket error:', e);
+    };
+
+    // Add message to chat
+    function addMessageToChat(data) {
+        const chatMessages = document.getElementById('chat-messages');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${data.user === userName ? 'message-own' : 'message-other'}`;
+        
+        let messageHTML = '';
+        let avatarHTML = '';
+        if (data.user_profile_image) {
+            avatarHTML = `<img src="${data.user_profile_image}" class="message-avatar" alt="${data.user}" style="object-fit: cover;">`;
+        } else {
+            avatarHTML = `<div class="message-avatar" style="background-color: ${data.user_avatar_color || '#1DB954'};">${data.user.charAt(0).toUpperCase()}</div>`;
+        }
+        
+        messageHTML += `
+            <div class="message-author">
+                ${avatarHTML}
+                ${data.user}
+            </div>
+        `;
+        
+        messageHTML += `<div class="message-content">${data.message}</div>`;
+        messageHTML += `<div class="message-timestamp">${new Date(data.timestamp).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', hour12: true})}</div>`;
+        
+        messageDiv.innerHTML = messageHTML;
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        
+        // Add notification if chat tab is not active
+        const chatTab = document.querySelector('[onclick*="showTab(\'chat\'"]');
+        if (!chatTab.classList.contains('active')) {
+            if (!chatTab.querySelector('.notification-dot')) {
+                const dot = document.createElement('span');
+                dot.className = 'notification-dot';
+                dot.style.cssText = 'position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; background: var(--primary-color); border-radius: 50%; animation: pulse 2s infinite;';
+                chatTab.style.position = 'relative';
+                chatTab.appendChild(dot);
+            }
+        }
+    }
+
+    // Send message
+    document.getElementById('chat-message-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+
+    document.getElementById('chat-message-submit').addEventListener('click', sendMessage);
+
+    function sendMessage() {
+        const messageInput = document.getElementById('chat-message-input');
+        const message = messageInput.value.trim();
+        
+        if (message === '') return;
+        
+        console.log('Sending message:', message);
+        
+        // Check if WebSocket is connected
+        if (chatSocket.readyState !== WebSocket.OPEN) {
+            console.error('WebSocket is not connected. ReadyState:', chatSocket.readyState);
+            alert('Connection lost. Please refresh the page and try again.');
+            return;
+        }
+        
+        try {
+            chatSocket.send(JSON.stringify({
+                'type': 'message',
+                'message': message,
+                'user': userName,
+                'user_avatar_color': userAvatarColor
+            }));
+            
+            messageInput.value = '';
+        } catch (error) {
+            console.error('Error sending message:', error);
+            alert('Failed to send message. Please try again.');
+        }
+    }
+
+    // Auto-scroll chat to bottom
+    document.getElementById('chat-messages').scrollTop = document.getElementById('chat-messages').scrollHeight;
+
+    // Share link functionality
+    document.getElementById('share-link-btn').addEventListener('click', function() {
+        const roomUrl = window.location.href;
+        navigator.clipboard.writeText(roomUrl).then(() => {
+            showNotification('Harmony link copied to clipboard!', 'success');
+            const shareBtn = document.getElementById('share-link-btn');
+            const originalContent = shareBtn.innerHTML;
+            shareBtn.innerHTML = '<i class="bi bi-check-lg"></i> Copied!';
+            setTimeout(() => {
+                shareBtn.innerHTML = originalContent;
+            }, 2000);
+        }).catch(err => {
+            showNotification('Failed to copy link. Please copy it manually.', 'error');
+            console.error('Could not copy text: ', err);
+        });
+    });
+
+    // Function to refresh music data
+    function refreshMusicData() {
+        // Store the currently active tab before refreshing
+        const activeTab = document.querySelector('.tab.active');
+        const activeTabContent = document.querySelector('.tab-content.active');
+        let activeTabName = 'artists'; // default
+        
+        if (activeTab && activeTab.onclick) {
+            const onclickStr = activeTab.onclick.toString();
+            const match = onclickStr.match(/showTab\('([^']+)'\)/);
+            if (match) {
+                activeTabName = match[1];
+            }
+        }
+        
+        // Use AJAX to fetch updated music data
+        fetch(window.location.href, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.text())
+        .then(html => {
+            // Create a temporary div to parse the response
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = html;
+            
+            // Update the music content sections
+            const newArtistsTab = tempDiv.querySelector('#artists-tab');
+            const newSongsTab = tempDiv.querySelector('#songs-tab');
+            const newGenresTab = tempDiv.querySelector('#genres-tab');
+            
+            if (newArtistsTab) {
+                const currentArtistsTab = document.getElementById('artists-tab');
+                if (currentArtistsTab) {
+                    currentArtistsTab.innerHTML = newArtistsTab.innerHTML;
+                }
+            }
+            
+            if (newSongsTab) {
+                const currentSongsTab = document.getElementById('songs-tab');
+                if (currentSongsTab) {
+                    currentSongsTab.innerHTML = newSongsTab.innerHTML;
+                }
+            }
+            
+            if (newGenresTab) {
+                const currentGenresTab = document.getElementById('genres-tab');
+                if (currentGenresTab) {
+                    currentGenresTab.innerHTML = newGenresTab.innerHTML;
+                }
+            }
+            
+            // Update the context header
+            const newContextHeader = tempDiv.querySelector('[style*="padding: 1rem 1.5rem"]');
+            const currentContextHeader = document.querySelector('[style*="padding: 1rem 1.5rem"]');
+            if (newContextHeader && currentContextHeader) {
+                currentContextHeader.innerHTML = newContextHeader.innerHTML;
+            }
+            
+            // Restore the active tab
+            setTimeout(() => {
+                showTab(activeTabName);
+            }, 100);
+        })
+        .catch(error => {
+            console.error('Error refreshing music data:', error);
+            // Fallback to page reload only on error
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        });
+    }
+
+    // Create common playlist function
+    function createCommonPlaylist() {
+        console.log('createCommonPlaylist called at:', new Date().toISOString());
+        const playlistBtn = document.getElementById('create-playlist-btn');
+        const originalText = playlistBtn.innerHTML;
+        
+        // Show loading state
+        playlistBtn.disabled = true;
+        playlistBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Creating...';
+        
+        // Make AJAX request to create playlist
+        const roomUniqueId = '{{ room.unique_id }}';
+        const playlistUrl = `/chat/room/${roomUniqueId}/create-playlist/`;
+        console.log('Creating playlist with URL:', playlistUrl);
+        console.log('Room unique_id:', roomUniqueId);
+        console.log('Room name:', '{{ room.name }}');
+        console.log('Template timestamp:', '{{ "now"|date:"Y-m-d H:i:s" }}');
+        fetch(playlistUrl, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Show success state
+                playlistBtn.innerHTML = '<i class="bi bi-check-circle"></i> Created!';
+                playlistBtn.style.background = 'var(--primary-color)';
+                
+                // Show success message
+                showNotification('Playlist created successfully!', 'success');
+                
+                // If we have a Spotify link, open it
+                if (data.playlist_url) {
+                    setTimeout(() => {
+                        window.open(data.playlist_url, '_blank');
+                    }, 1000);
+                }
+                
+                // Reset button after 3 seconds
+                setTimeout(() => {
+                    playlistBtn.disabled = false;
+                    playlistBtn.innerHTML = originalText;
+                    playlistBtn.style.background = 'var(--ios-blue)';
+                }, 3000);
+            } else {
+                throw new Error(data.error || 'Failed to create playlist');
+            }
+        })
+        .catch(error => {
+            console.error('Error creating playlist:', error);
+            
+            // Show error state
+            playlistBtn.innerHTML = '<i class="bi bi-exclamation-circle"></i> Error';
+            playlistBtn.style.background = '#ff3b30';
+            
+            // Show error message
+            showNotification(error.message || 'Failed to create playlist', 'error');
+            
+            // Reset button after 3 seconds
+            setTimeout(() => {
+                playlistBtn.disabled = false;
+                playlistBtn.innerHTML = originalText;
+                playlistBtn.style.background = 'var(--ios-blue)';
+            }, 3000);
+        });
+    }
+
+    // Helper function to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Mobile menu functions
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-actions-menu');
+        menu.classList.toggle('show');
+    }
+
+    function closeMobileMenu() {
+        const menu = document.getElementById('mobile-actions-menu');
+        menu.classList.remove('show');
+    }
+
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', function(event) {
+        const menu = document.getElementById('mobile-actions-menu');
+        const toggle = document.querySelector('.mobile-menu-toggle');
+        
+        if (menu && toggle && !menu.contains(event.target) && !toggle.contains(event.target)) {
+            menu.classList.remove('show');
+        }
+    });
+
+    // Share room link function for mobile
+    function shareRoomLink() {
+        const roomUrl = window.location.href;
+        navigator.clipboard.writeText(roomUrl).then(() => {
+            showNotification('Harmony link copied to clipboard!', 'success');
+        }).catch(err => {
+            showNotification('Failed to copy link. Please copy it manually.', 'error');
+            console.error('Could not copy text: ', err);
+        });
+    }
+
+    // Show notification function
+    function showNotification(message, type = 'info') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'success' ? 'var(--primary-color)' : type === 'error' ? '#ff3b30' : 'var(--ios-blue)'};
+            color: ${type === 'success' ? '#333' : 'white'};
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            z-index: 1000;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        `;
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        // Animate in
+        setTimeout(() => {
+            notification.style.transform = 'translateX(0)';
+        }, 100);
+        
+        // Remove after 4 seconds
+        setTimeout(() => {
+            notification.style.transform = 'translateX(100%)';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 4000);
+    }
+</script>
+{% endblock %}

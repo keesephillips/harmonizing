@@ -1,0 +1,18 @@
+[Unit]
+Description=Harmonizing Daphne ASGI Server
+After=network.target
+
+[Service]
+Type=simple
+User=keesephillips
+Group=keesephillips
+WorkingDirectory=/home/keesephillips/instant_message
+Environment=PATH=/home/keesephillips/instant_message/venv/bin
+ExecStart=/home/keesephillips/instant_message/venv/bin/daphne -e ssl:8090:privateKey=/home/keesephillips/instant_message/selfsigned.key:certKey=/home/keesephillips/instant_message/selfsigned.crt:interface=192.168.50.124 instant_message.asgi:application
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=Harmonizing Daphne ASGI Server
+After=network.target
+
+[Service]
+Type=simple
+User=keesephillips
+Group=keesephillips
+WorkingDirectory=/home/keesephillips/instant_message
+ExecStart=/home/keesephillips/instant_message/start-daphne.sh
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
