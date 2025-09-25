@@ -1,6 +1,6 @@
-# Instant Message - Real-time Chat Application
+# Harmonizing - Real-time Music Chat Application
 
-A modern Django web application for real-time instant messaging with shared rooms architecture. Built with Django Channels for WebSocket support, allowing users to communicate across different devices in real-time.
+A modern Django web application for real-time chat with a focus on harmonizing users' music tastes. Built with Django Channels for WebSocket support, allowing users to communicate and share music in real-time.
 
 ## Features
 
@@ -34,7 +34,7 @@ A modern Django web application for real-time instant messaging with shared room
 
 1. **Clone or navigate to the project directory**:
    ```bash
-   cd /home/keesephillips/instant_message
+   cd /home/keesephillips/harmonizing
    ```
 
 2. **Install dependencies**:
@@ -91,7 +91,7 @@ A modern Django web application for real-time instant messaging with shared room
 #### Project Structure
 
 ```
-instant_message/
+harmonizing/
 ├── chat/                   # Main chat application
 │   ├── models.py          # Database models (Room, Message, UserProfile)
 │   ├── views.py           # Django views for HTTP requests
@@ -99,7 +99,7 @@ instant_message/
 │   ├── routing.py         # WebSocket URL routing
 │   ├── admin.py           # Django admin configuration
 │   └── templates/         # HTML templates
-├── instant_message/       # Django project settings
+├── harmonizing/       # Django project settings
 │   ├── settings.py        # Main configuration
 │   ├── asgi.py           # ASGI configuration for WebSockets
 │   └── urls.py           # URL routing
@@ -128,7 +128,7 @@ instant_message/
 2. Log in with your Spotify account
 3. Click "Create an App"
 4. Fill in the details:
-   - **App name**: Instant Message Chat
+   - **App name**: Harmonizing Chat
    - **App description**: Real-time chat application with Spotify integration
    - **Redirect URI**: `https://harmonizing.net/callback/`
 5. Save your app and note down the **Client ID** and **Client Secret**
@@ -138,12 +138,12 @@ instant_message/
 #### Easy Setup (Recommended):
 ```bash
 # Run the interactive setup script
-./setup_spotify.sh
+./scripts/setup_spotify.sh
 
 # Follow the prompts to enter your Spotify app credentials
 # This will create a .env file with your credentials
 # Then start the HTTPS server:
-./start_https.sh
+./scripts/start-daphne.sh
 ```
 
 #### Manual Setup:
@@ -156,7 +156,7 @@ cp env.example .env
 # SPOTIFY_CLIENT_SECRET=your_actual_client_secret_here
 
 # Start the HTTPS server
-./start_https.sh
+./scripts/start-daphne.sh
 ```
 
 ### 3. Start with HTTPS Support
@@ -166,7 +166,7 @@ Since Spotify requires HTTPS for OAuth callbacks, you MUST run the server with S
 #### Easy Start (Recommended):
 ```bash
 # Use the provided startup script
-./start_https.sh
+./scripts/start-daphne.sh
 ```
 
 #### Manual Start:
@@ -203,7 +203,7 @@ The application uses SQLite by default. To use PostgreSQL or MySQL:
    DATABASES = {
        'default': {
            'ENGINE': 'django.db.backends.postgresql',
-           'NAME': 'instant_message',
+           'NAME': 'harmonizing',
            'USER': 'your_user',
            'PASSWORD': 'your_password',
            'HOST': 'localhost',
@@ -241,7 +241,7 @@ For production deployment:
 Example with Daphne:
 ```bash
 pip install daphne
-daphne -b 0.0.0.0 -p 8000 instant_message.asgi:application
+daphne -b 0.0.0.0 -p 8000 harmonizing.asgi:application
 ```
 
 ## API Endpoints
@@ -287,4 +287,4 @@ Try these quick actions:
 4. Open another browser/tab and register another user
 5. See real-time messaging in action!
 
-Enjoy real-time chatting with Instant Message! 🚀
+Enjoy real-time chatting with Harmonizing! 🚀

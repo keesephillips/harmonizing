@@ -1,5 +1,5 @@
 """
-ASGI config for instant_message project.
+ASGI config for harmonizing project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
@@ -11,7 +11,7 @@ import os
 import django
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'instant_message.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'harmonizing.settings')
 
 # Initialize Django ASGI application early to ensure the AppRegistry
 # is populated before importing code that may import ORM models.

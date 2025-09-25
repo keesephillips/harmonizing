@@ -6,9 +6,9 @@ After=network.target
 Type=simple
 User=keesephillips
 Group=keesephillips
-WorkingDirectory=/home/keesephillips/instant_message
-Environment=PATH=/home/keesephillips/instant_message/venv/bin
-ExecStart=/home/keesephillips/instant_message/venv/bin/daphne -e ssl:8090:privateKey=/home/keesephillips/instant_message/selfsigned.key:certKey=/home/keesephillips/instant_message/selfsigned.crt:interface=192.168.50.124 instant_message.asgi:application
+WorkingDirectory=/home/keesephillips/harmonizing
+Environment=PATH=/home/keesephillips/harmonizing/venv/bin
+ExecStart=/home/keesephillips/harmonizing/venv/bin/daphne -e ssl:8090:privateKey=/home/keesephillips/harmonizing/selfsigned.key:certKey=/home/keesephillips/harmonizing/selfsigned.crt:interface=192.168.50.124 harmonizing.asgi:application
 Restart=always
 RestartSec=10
 StandardOutput=journal

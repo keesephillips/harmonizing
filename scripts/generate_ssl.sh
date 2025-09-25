@@ -75,7 +75,7 @@ openssl x509 -in ssl/cert.pem -text -noout | grep -E "(Subject:|Not Before|Not A
 
 echo ""
 echo "🚀 You can now start the HTTPS server with:"
-echo "   ./start_https.sh"
+echo "   ./scripts/start-daphne.sh"
 echo ""
 echo "🌐 Your server will be available at:"
 echo "   https://harmonizing.net"
