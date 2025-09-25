@@ -2,27 +2,6 @@
 
 A modern Django web application for real-time chat with a focus on harmonizing users' music tastes. Built with Django Channels for WebSocket support, allowing users to communicate and share music in real-time.
 
-## Features
-
-- 🚀 **Real-time messaging** with WebSockets
-- 🏠 **Shared chat rooms** for group conversations
-- 📱 **Multi-device support** - access from anywhere
-- 👥 **Online user status** and presence indicators
-- ✍️ **Typing indicators** to see when someone is typing
-- 🎨 **Modern, responsive UI** with Bootstrap 5
-- 🔐 **User authentication** and registration
-- 🏆 **Room management** (create, join, private rooms)
-- 💬 **Message history** persistence
-- 👤 **User profiles** with customizable avatar colors
-
-## Technology Stack
-
-- **Backend**: Django 5.2.6 with Django Channels
-- **Real-time**: WebSockets with Redis channel layer
-- **Frontend**: Bootstrap 5, vanilla JavaScript
-- **Database**: SQLite (easily configurable to PostgreSQL/MySQL)
-- **Deployment**: ASGI-ready for production
-
 ## Quick Start
 
 ### Prerequisites
@@ -267,24 +246,7 @@ daphne -b 0.0.0.0 -p 8000 harmonizing.asgi:application
 4. Add tests if applicable
 5. Submit a pull request
 
-## License
+## Developers
+- Keese Phillips
 
-This project is open source and available under the MIT License.
 
-## Support
-
-For questions or issues:
-- Check the Django and Django Channels documentation
-- Ensure Redis is running for WebSocket functionality
-- Verify all dependencies are installed correctly
-
-## Demo
-
-Try these quick actions:
-1. Visit the home page
-2. Register a new account
-3. Go to the lobby and click "Join General Chat"
-4. Open another browser/tab and register another user
-5. See real-time messaging in action!
-
-Enjoy real-time chatting with Harmonizing! 🚀
